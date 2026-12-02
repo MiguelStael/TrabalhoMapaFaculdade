@@ -1,18 +1,15 @@
-package model;
+package com.sistema.educacional.model;
 
+/**
+ * Representa um curso EAD (Fase 4).
+ * Sobrescreve detalharCurso() com @Override.
+ */
 public class CursoEAD extends Curso {
+
     private String plataformaVirtual;
 
     public CursoEAD(String nome, String codigo, double cargaHoraria, String plataformaVirtual) {
         super(nome, codigo, cargaHoraria);
-        this.plataformaVirtual = plataformaVirtual;
-    }
-
-    public String getPlataformaVirtual() {
-        return plataformaVirtual;
-    }
-
-    public void setPlataformaVirtual(String plataformaVirtual) {
         this.plataformaVirtual = plataformaVirtual;
     }
 
@@ -21,5 +18,9 @@ public class CursoEAD extends Curso {
         super.detalharCurso();
         System.out.println("Modalidade: EAD");
         System.out.println("Plataforma Virtual: " + plataformaVirtual);
+    }
+
+    public String getPlataformaVirtual() {
+        return plataformaVirtual;
     }
 }

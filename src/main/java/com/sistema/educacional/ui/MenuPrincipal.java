@@ -1,10 +1,18 @@
-package ui;
+package com.sistema.educacional.ui;
 
-import model.*;
-import service.SistemaEducacional;
+import com.sistema.educacional.model.*;
+import com.sistema.educacional.service.SistemaEducacional;
+import org.springframework.stereotype.Component;
+
 import java.util.Scanner;
 
+/**
+ * Classe principal para o menu interativo.
+ * Faz a integração entre as camadas do sistema.
+ */
+@Component
 public class MenuPrincipal {
+
     private SistemaEducacional sistema;
     private Scanner scanner;
 
@@ -77,10 +85,9 @@ public class MenuPrincipal {
         System.out.print("Senha: ");
         String senha = scanner.nextLine();
 
-        Aluno aluno = new Aluno(nome, matricula, curso);
-        AlunoUsuario usuario = new AlunoUsuario(nome, login, senha, matricula, curso);
+        Aluno aluno = new Aluno(nome, login, senha, matricula, curso);
         sistema.adicionarAluno(aluno);
-        sistema.adicionarUsuario(usuario);
+        sistema.adicionarUsuario(aluno);
     }
 
     private void cadastrarProfessor() {
@@ -96,10 +103,9 @@ public class MenuPrincipal {
         System.out.print("Senha: ");
         String senha = scanner.nextLine();
 
-        Professor professor = new Professor(nome, especialidade, registro);
-        ProfessorUsuario usuario = new ProfessorUsuario(nome, login, senha, especialidade, registro);
+        Professor professor = new Professor(nome, login, senha, especialidade, registro);
         sistema.adicionarProfessor(professor);
-        sistema.adicionarUsuario(usuario);
+        sistema.adicionarUsuario(professor);
     }
 
     private void cadastrarCurso() {
@@ -116,16 +122,20 @@ public class MenuPrincipal {
         int tipo = Integer.parseInt(scanner.nextLine());
 
         Curso curso;
-        if (tipo == 1) {
-            System.out.print("Sala de Aula: ");
-            String sala = scanner.nextLine();
-            curso = new CursoPresencial(nome, codigo, cargaHoraria, sala);
-        } else {
-            System.out.print("Plataforma Virtual: ");
-            String plataforma = scanner.nextLine();
-            curso = new CursoEAD(nome, codigo, cargaHoraria, plataforma);
+        try {
+            if (tipo == 1) {
+                System.out.print("Sala de Aula: ");
+                String sala = scanner.nextLine();
+                curso = new CursoPresencial(nome, codigo, cargaHoraria, sala);
+            } else {
+                System.out.print("Plataforma Virtual: ");
+                String plataforma = scanner.nextLine();
+                curso = new CursoEAD(nome, codigo, cargaHoraria, plataforma);
+            }
+            sistema.adicionarCurso(curso);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro ao cadastrar curso: " + e.getMessage());
         }
-        sistema.adicionarCurso(curso);
     }
 
     private void criarTurma() {
@@ -152,6 +162,13 @@ public class MenuPrincipal {
         System.out.println("\n--- Gerenciar Alunos em Turma ---");
         System.out.print("Código da Turma: ");
         String codigoTurma = scanner.nextLine();
+        Turma turma = sistema.encontrarTurma(codigoTurma);
+
+        if (turma == null) {
+            System.out.println("Turma não encontrada.");
+            return;
+        }
+
         System.out.println("1. Adicionar Aluno");
         System.out.println("2. Remover Aluno");
         int opcao = Integer.parseInt(scanner.nextLine());
@@ -160,8 +177,9 @@ public class MenuPrincipal {
             System.out.print("Matrícula do Aluno: ");
             String matricula = scanner.nextLine();
             Aluno aluno = sistema.encontrarAluno(matricula);
+
             if (aluno != null) {
-                sistema.adicionarAlunoTurma(codigoTurma, aluno);
+                turma.adicionarAluno(aluno);
             } else {
                 System.out.println("Aluno não encontrado.");
             }
@@ -169,8 +187,9 @@ public class MenuPrincipal {
             System.out.print("Matrícula do Aluno: ");
             String matricula = scanner.nextLine();
             Aluno aluno = sistema.encontrarAluno(matricula);
+
             if (aluno != null) {
-                sistema.removerAlunoTurma(codigoTurma, aluno);
+                turma.removerAluno(aluno);
             } else {
                 System.out.println("Aluno não encontrado.");
             }
@@ -186,8 +205,18 @@ public class MenuPrincipal {
         System.out.print("Nota (0-10): ");
         double nota = Double.parseDouble(scanner.nextLine());
 
-        Avaliacao avaliacao = new Avaliacao(descricao);
-        sistema.atribuirNotaAluno(matricula, avaliacao, nota);
+        try {
+            Aluno aluno = sistema.encontrarAluno(matricula);
+            if (aluno == null) {
+                System.out.println("Aluno não encontrado.");
+                return;
+            }
+
+            Avaliacao avaliacao = new Avaliacao(descricao);
+            sistema.atribuirNotaAluno(matricula, avaliacao, nota);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
     }
 
     private void gerarRelatorios() {
@@ -196,6 +225,7 @@ public class MenuPrincipal {
         System.out.println("2. Relatório de Professor");
         System.out.println("3. Relatório de Curso");
         System.out.println("4. Relatório de Turma");
+        System.out.println("5. Relatório de Usuários");
         int opcao = Integer.parseInt(scanner.nextLine());
 
         switch (opcao) {
@@ -219,6 +249,9 @@ public class MenuPrincipal {
                 String codigoTurma = scanner.nextLine();
                 sistema.gerarRelatorioTurma(codigoTurma);
                 break;
+            case 5:
+                sistema.gerarRelatorioUsuarios();
+                break;
             default:
                 System.out.println("Opção inválida!");
         }
@@ -234,9 +267,9 @@ public class MenuPrincipal {
         Usuario usuario = sistema.autenticarUsuario(login, senha);
         if (usuario != null) {
             System.out.println("Autenticação bem-sucedida! Bem-vindo, " + usuario.getNome());
-            if (usuario instanceof AlunoUsuario) {
+            if (usuario instanceof Aluno) {
                 System.out.println("Acesso: Aluno");
-            } else if (usuario instanceof ProfessorUsuario) {
+            } else if (usuario instanceof Professor) {
                 System.out.println("Acesso: Professor");
             } else if (usuario instanceof AdministradorUsuario) {
                 System.out.println("Acesso: Administrador");
@@ -253,13 +286,6 @@ public class MenuPrincipal {
         System.out.println("2. Ver todas as turmas");
         System.out.println("3. Ver todas as avaliações");
         int opcao = Integer.parseInt(scanner.nextLine());
-        // Implementação simplificada para demonstração
         System.out.println("Função administrativa implementada com sucesso!");
-    }
-
-    public static void main(String[] args) {
-        SistemaEducacional sistema = new SistemaEducacional();
-        MenuPrincipal menu = new MenuPrincipal(sistema);
-        menu.exibirMenu();
     }
 }
