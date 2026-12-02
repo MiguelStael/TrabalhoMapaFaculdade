@@ -1,0 +1,35 @@
+# Compilados Java
+bin/
+*.class
+
+# JARs
+*.jar
+*.war
+*.ear
+
+# Maven
+target/
+pom.xml
+
+# Gradle
+build/
+.gradle/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temp
+*.tmp
+*.temp
